@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>ORACLE - Auriane</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,700;1,400&family=Montserrat:wght@200;400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #000000;
+            --rose: #bc8f8f;
+            --text: #e0e0e0;
+            --overlay: rgba(0, 0, 0, 0.96);
+        }
+
+        * { cursor: none; box-sizing: border-box; }
+        
+        body {
+            background-color: var(--bg);
+            background-image: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url('img/background.jpg');
+            background-size: cover; background-position: center; background-attachment: fixed;
+            color: var(--text); font-family: 'Montserrat', sans-serif;
+            margin: 0; height: 100vh; overflow: hidden;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        /* CURSEUR POINT ROSE + ECHO */
+        #cursor {
+            position: fixed; width: 8px; height: 8px; background: var(--rose);
+            border-radius: 50%; pointer-events: none; z-index: 10000;
+            transform: translate(-50%, -50%); transition: transform 0.1s ease-out;
+            box-shadow: 0 0 10px var(--rose);
+        }
+        .click-echo {
+            position: fixed; border: 1px solid var(--rose); border-radius: 50%;
+            pointer-events: none; z-index: 9999; transform: translate(-50%, -50%);
+            animation: echo-anim 0.6s ease-out forwards;
+        }
+        @keyframes echo-anim {
+            from { width: 8px; height: 8px; opacity: 1; }
+            to { width: 60px; height: 60px; opacity: 0; }
+        }
+
+        #fade-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: black; z-index: 5000; pointer-events: none; opacity: 0;
+            transition: opacity 0.8s ease;
+        }
+
+        /* NAVIGATION RETOUR */
+        nav {
+            position: fixed; top: 40px; right: 50px; z-index: 1000;
+        }
+        .nav-link-simple {
+            color: var(--rose); text-decoration: none; letter-spacing: 4px;
+            font-size: 0.9rem; transition: 0.5s; text-transform: uppercase;
+            font-family: 'Cormorant Garamond', serif;
+        }
+        .nav-link-simple:hover { color: white; }
+
+        .section { 
+            display: none; width: 100%; height: 100%; 
+            padding: 40px; opacity: 0; transition: opacity 1s ease;
+            flex-direction: column; align-items: center;
+        }
+        .active-section { display: flex; opacity: 1; }
+
+        /* ACCUEIL */
+        #home { justify-content: center; text-align: center; position: relative; }
+        
+        @keyframes haloPulse {
+            0% { filter: drop-shadow(0 0 5px rgba(188, 143, 143, 0.2)); }
+            50% { filter: drop-shadow(0 0 25px rgba(188, 143, 143, 0.7)); }
+            100% { filter: drop-shadow(0 0 5px rgba(188, 143, 143, 0.2)); }
+        }
+
+        h1 { 
+            font-family: 'Cormorant Garamond', serif; font-size: 7rem; font-weight: 300;
+            letter-spacing: 25px; margin: 0; color: var(--rose); text-transform: uppercase;
+            animation: haloPulse 5s infinite ease-in-out;
+        }
+
+        .author { font-size: 0.8rem; letter-spacing: 5px; color: #666; margin-top: 10px; text-transform: uppercase; }
+        .main-instruction { font-size: 1.1rem; color: #aaa; margin-top: 50px; font-weight: 200; letter-spacing: 1px; }
+
+        /* POSITIONNEMENT DES BOUTONS ACCUEIL */
+        .btn-main {
+            margin-top: 60px;
+        }
+
+        .btn-secondary {
+            position: absolute;
+            bottom: 60px;
+            font-size: 1.2rem;
+            padding: 18px 45px;
+            letter-spacing: 3px;
+            opacity: 0.6;
+        }
+        .btn-secondary:hover { opacity: 1; }
+
+        /* GRIMOIRE */
+        #grimoire { overflow-y: auto; overflow-x: hidden; padding-top: 100px; }
+        .grimoire-header { text-align: center; margin-bottom: 60px; flex-shrink: 0; }
+        .grimoire-title { font-family: 'Cormorant Garamond', serif; font-size: 3.5rem; color: var(--rose); letter-spacing: 10px; text-transform: uppercase; margin: 0; }
+        .grimoire-sub { font-size: 0.8rem; letter-spacing: 4px; color: #444; text-transform: uppercase; margin-top: 10px; }
+        .grimoire-content { display: flex; flex-wrap: wrap; gap: 40px; justify-content: center; width: 100%; padding-bottom: 100px; }
+
+        #grimoire::-webkit-scrollbar { width: 3px; }
+        #grimoire::-webkit-scrollbar-thumb { background: var(--rose); }
+
+        /* TIRAGE */
+        #tirage { justify-content: center; }
+        #plateau { display: flex; gap: 60px; justify-content: center; align-items: center; height: 100%; }
+
+        /* CARTES */
+        .carte-container {
+            width: 260px; height: 390px; position: relative;
+            animation: floatVaporeux ease-in-out infinite;
+        }
+        .illustration { width: 100%; height: 100%; object-fit: cover; border: 1px solid #1a1a1a; }
+        .explication-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--overlay); backdrop-filter: blur(15px);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 25px; opacity: 0; pointer-events: none; transition: 0.6s; text-align: center;
+        }
+        .carte-container.active .explication-overlay { opacity: 1; pointer-events: all; }
+        .overlay-title { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; color: var(--rose); margin-bottom: 15px; }
+        .text-detail { font-size: 0.75rem; line-height: 1.8; color: #999; }
+
+        @keyframes floatVaporeux {
+            0%, 100% { transform: translateY(0px) rotate(-0.5deg); }
+            50% { transform: translateY(-25px) rotate(0.5deg); }
+        }
+
+        /* STYLE DES BOUTONS */
+        .btn-mystique {
+            background: transparent; color: var(--rose); border: 1px solid #333;
+            font-family: 'Cormorant Garamond', serif;
+            cursor: pointer; transition: 0.6s; text-transform: uppercase;
+        }
+        .btn-mystique:hover { border-color: var(--rose); color: white; background: rgba(188, 143, 143, 0.05); }
+
+        /* TIRAGE BOUTON PRINCIPAL */
+        .btn-large {
+            padding: 20px 50px; font-size: 1.1rem; letter-spacing: 4px;
+        }
+
+        /* RECOMMENCER MIS EN EVIDENCE */
+        #recommencer {
+            position: fixed; bottom: 50px; display: none;
+            background: transparent; color: var(--rose); border: 1px solid var(--rose);
+            padding: 12px 30px; font-family: 'Cormorant Garamond', serif; font-size: 1rem;
+            letter-spacing: 3px; cursor: pointer; transition: 0.5s; text-transform: uppercase;
+            z-index: 1001; backdrop-filter: blur(5px);
+        }
+        #recommencer:hover { background: var(--rose); color: black; box-shadow: 0 0 20px rgba(188, 143, 143, 0.3); }
+
+    </style>
+</head>
+<body>
+
+    <audio id="bg-sound" loop src="ambiance.mp3" preload="auto"></audio>
+    <div id="fade-overlay"></div>
+    <div id="cursor"></div>
+
+    <nav>
+        <a href="#" class="nav-link-simple" id="nav-home" style="display:none;" onclick="goToHome()">Retour</a>
+    </nav>
+
+    <div id="home" class="section active-section">
+        <h1>ORACLE</h1>
+        <p class="author">Le Tarot de Marseille par Auriane</p>
+        <p class="main-instruction">Pensez à une question et laissez les cartes vous guider</p>
+        
+        <button class="btn-mystique btn-large btn-main" onclick="startExperience()">Consulter le destin</button>
+        
+        <button class="btn-mystique btn-secondary" onclick="goToGrimoire()">Le Grimoire</button>
+    </div>
+
+    <div id="tirage" class="section">
+        <div id="plateau"></div>
+        <button id="recommencer" onclick="resetTirage()">Recommencer le tirage</button>
+    </div>
+
+    <div id="grimoire" class="section">
+        <div class="grimoire-header">
+            <h2 class="grimoire-title">Le Grimoire</h2>
+            <p class="grimoire-sub">Les 22 arcanes majeurs</p>
+        </div>
+        <div id="grimoire-content" class="grimoire-content"></div>
+    </div>
+
+    <script>
+        const audio = document.getElementById('bg-sound');
+        function playGlobalSound() {
+            if (audio.paused) audio.play().catch(() => {});
+        }
+
+        const cursor = document.getElementById('cursor');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        document.addEventListener('mousedown', (e) => {
+            playGlobalSound();
+            const echo = document.createElement('div');
+            echo.className = 'click-echo';
+            echo.style.left = e.clientX + 'px';
+            echo.style.top = e.clientY + 'px';
+            document.body.appendChild(echo);
+            setTimeout(() => echo.remove(), 600);
+        });
+
+        const arcanes = [
+            { id: 21, n: "Le Mat", img: "img/21.jpg", d: "Il symbolise le départ, la liberté et l’inconnu. Il avance sans certitudes, porté par l’instinct et la confiance en la vie. C’est l’élan spontané, le courage de suivre son propre chemin." },
+            { id: 0, n: "Le Bateleur", img: "img/0.jpg", d: "Il représente les débuts, le potentiel et l’action. Tout est entre ses mains pour créer et expérimenter. Cette carte invite à oser, à croire en ses capacités et à passer à l’acte." },
+            { id: 1, n: "La Papesse", img: "img/1.jpg", d: "Elle incarne l’intuition, le savoir intérieur et la patience. Elle invite à observer, écouter et attendre le bon moment. La vérité se trouve à l’intérieur, dans le silence et la réflexion." },
+            { id: 2, n: "L'Impératrice", img: "img/2.jpg", d: "Elle symbolise la créativité, l’intelligence et l’expression. Les idées prennent forme et se développent avec confiance. C’est une énergie de communication, de croissance et d’affirmation." },
+            { id: 3, n: "L'Empereur", img: "img/3.jpg", d: "Il représente la stabilité, la structure et l’autorité. Il construit sur des bases solides et protège ce qui a été créé. Cette carte évoque la sécurité, le cadre et la responsabilité." },
+            { id: 4, n: "Le Pape", img: "img/4.jpg", d: "Il incarne la sagesse, la transmission et la spiritualité. Il guide, conseille et relie les individus. C’est une figure de confiance, de valeurs et d’enseignement." },
+            { id: 5, n: "Les Amoureux", img: "img/5.jpg", d: "Il symbolise le choix, l’amour et l’engagement. Il invite à écouter son cœur et à décider avec sincérité. Chaque décision implique une responsabilité émotionnelle." },
+            { id: 6, n: "Le Chariot", img: "img/6.jpg", d: "Il représente la volonté, la maîtrise et la réussite. L’action est guidée par la détermination et la confiance. C’est l’avancée malgré les obstacles." },
+			{ id: 10, n: "La Force", img: "img/10.jpg", d: "Elle incarne le courage, la maîtrise de soi et la douceur. La véritable force vient du calme et de la patience. Elle invite à dominer ses peurs sans violence." },
+			{ id: 8, n: "L'Hermite", img: "img/8.jpg", d: "Il symbolise l’introspection, la sagesse et le temps. Il avance lentement, à la recherche de vérité intérieure. Cette carte invite à la réflexion et au recul." },
+			{ id: 9, n: "La Roue de la Fortune", img: "img/9.jpg", d: "Elle représente le changement, les cycles et le destin. Rien n’est figé, tout évolue. Elle rappelle que la vie est faite de hauts et de bas." },
+            { id: 7, n: "La Justice", img: "img/7.jpg", d: "Elle incarne l’équilibre, la vérité et la responsabilité. Chaque action a des conséquences. Cette carte invite à l’honnêteté et à la justesse." },
+            { id: 11, n: "Le Pendu", img: "img/11.jpg", d: "Il symbolise le lâcher-prise, l’attente et le changement de regard. Il invite à accepter une pause pour mieux comprendre. Parfois, ne pas agir est nécessaire." },
+            { id: 12, n: "La Mort", img: "img/12.jpg", d: "Elle représente la transformation et la fin d’un cycle. Ce qui doit disparaître laisse place à du renouveau. C’est une renaissance, pas une fin définitive." },
+            { id: 13, n: "La Tempérance", img: "img/13.jpg", d: "Elle incarne l’harmonie, l’équilibre et la douceur. Elle invite à la patience et à la modération. Les choses s’alignent progressivement." },
+            { id: 14, n: "Le Diable", img: "img/14.jpg", d: "Il symbolise les désirs, les dépendances et les illusions. Il invite à prendre conscience de ce qui nous entrave. La liberté passe par la lucidité." },
+            { id: 15, n: "La Tour", img: "img/15.jpg", d: "Elle représente la rupture, la révélation et l’effondrement des faux repères. Ce qui tombe n’était pas solide. Une vérité brutale mais libératrice." },
+            { id: 16, n: "L'Étoile", img: "img/16.jpg", d: "Elle incarne l’espoir, la guérison et la confiance. Après la tempête, la lumière revient. Cette carte invite à croire en l’avenir." },
+            { id: 17, n: "La Lune", img: "img/17.jpg", d: "Elle symbolise l’inconscient, les émotions et les illusions. Les peurs et les doutes émergent. Elle invite à écouter ses ressentis avec prudence." },
+            { id: 18, n: "Le Soleil", img: "img/18.jpg", d: "Il représente la joie, la réussite et la clarté. Les relations sont sincères et lumineuses. C’est une énergie de bonheur partagé." },
+            { id: 19, n: "Le Jugement", img: "img/19.jpg", d: "Il symbolise l’éveil, la prise de conscience et le renouveau. Un appel intérieur pousse au changement. Le passé est compris et dépassé." },
+            { id: 20, n: "Le Monde", img: "img/20.jpg", d: "Il incarne l’accomplissement, l’unité et la plénitude. Un cycle se termine dans l’harmonie. Tout est à sa juste place." }
+        ];
+
+        function transitionTo(sectionId) {
+            const overlay = document.getElementById('fade-overlay');
+            overlay.style.opacity = '1';
+            setTimeout(() => {
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active-section'));
+                document.getElementById(sectionId).classList.add('active-section');
+                document.getElementById('nav-home').style.display = (sectionId === 'home') ? 'none' : 'block';
+                overlay.style.opacity = '0';
+            }, 800);
+        }
+
+        function goToHome() { transitionTo('home'); }
+
+        function startExperience() {
+            playGlobalSound();
+            transitionTo('tirage');
+            lancerTirage();
+        }
+
+        function goToGrimoire() {
+            playGlobalSound();
+            chargerGrimoire();
+            transitionTo('grimoire');
+        }
+
+        function lancerTirage() {
+            const plateau = document.getElementById('plateau');
+            plateau.innerHTML = '';
+            const tirage = [...arcanes].sort(() => 0.5 - Math.random()).slice(0, 3);
+            tirage.forEach(carte => plateau.appendChild(creerCarte(carte)));
+            document.getElementById('recommencer').style.display = 'block';
+        }
+
+        function chargerGrimoire() {
+            const grimContent = document.getElementById('grimoire-content');
+            grimContent.innerHTML = '';
+            const tri = [arcanes.find(c => c.id === 21), ...arcanes.filter(c => c.id !== 21)];
+            tri.forEach(carte => { if(carte) grimContent.appendChild(creerCarte(carte)); });
+        }
+
+        function creerCarte(data) {
+            const div = document.createElement('div');
+            div.className = 'carte-container';
+            const duration = 8 + Math.random() * 4;
+            const delay = Math.random() * -10;
+            div.style.animationDuration = `${duration}s`;
+            div.style.animationDelay = `${delay}s`;
+
+            div.innerHTML = `<img src="${data.img}" class="illustration"><div class="explication-overlay"><div class="overlay-title">${data.n}</div><div class="text-detail">${data.d}</div></div>`;
+            div.onclick = () => {
+                const isActive = div.classList.contains('active');
+                document.querySelectorAll('.carte-container').forEach(c => c.classList.remove('active'));
+                if(!isActive) div.classList.add('active');
+            };
+            return div;
+        }
+
+        function resetTirage() {
+            const plateau = document.getElementById('plateau');
+            plateau.style.opacity = '0';
+            setTimeout(() => { lancerTirage(); plateau.style.opacity = '1'; }, 500);
+        }
+    </script>
+</body>
+</html>
